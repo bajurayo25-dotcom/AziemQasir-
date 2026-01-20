@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AziemQasir - Aplikasi Kasir Modern</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script><!-- Supabase JavaScript Client Library - Versi Terbaru -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { box-sizing: border-box; }
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .sidebar-item {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .sidebar-item:hover, .sidebar-item.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transform: translateX(5px);
+    }
+    
+    .product-card {
+      transition: all 0.3s ease;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .input-field {
+      transition: all 0.3s ease;
+    }
+    
+    .input-field:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+    
+    .stat-card {
+      background: linear-gradient(135deg, var(--stat-from) 0%, var(--stat-to) 100%);
+    }
+    
+    .cart-item {
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .animate-pulse-custom {
+      animation: pulse 2s infinite;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #667eea;
+      border-radius: 10px;
+    }
+    
+    .modal-overlay {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(5px);
+    }
+    
+    .low-stock {
+      border-left: 4px solid #ef4444;
+    }
+    
+    /* Toast Notification Styles */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 9999;
+      animation: slideInRight 0.3s ease;
+    }
+    
+    @keyframes slideInRight {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .toast.success { border-left: 4px solid #10b981; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    .toast.warning { border-left: 4px solid #f59e0b; }
+    .toast.info { border-left: 4px solid #3b82f6; }
+    
+    /* Debug Panel */
+    .debug-panel {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.9);
+      color: #00ff00;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      max-width: 400px;
+      z-index: 9998;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full w-full"><!-- Login Page -->
+   <div id="loginPage" class="h-full w-full gradient-bg flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-8 w-full max-w-md shadow-2xl">
+     <div class="text-center mb-8">
+      <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg"><i class="fas fa-store text-white text-3xl"></i>
+      </div>
+      <h1 id="appTitle" class="text-3xl font-bold text-gray-800">AziemQasir</h1>
+      <p class="text-gray-500 mt-2">Aplikasi Kasir Modern &amp; Profesional</p>
+     </div><!-- Login Form -->
+     <div id="loginForm">
+      <form id="loginFormElement" class="space-y-4">
+       <div class="relative"><label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-1">Email</label> <i class="fas fa-envelope absolute left-4 top-11 text-gray-400"></i> <input type="email" id="loginEmail" required placeholder="contoh@email.com" class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none">
+       </div>
+       <div class="relative"><label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-1">Password</label> <i class="fas fa-lock absolute left-4 top-11 text-gray-400"></i> <input type="password" id="loginPassword" required placeholder="Minimal 6 karakter" class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none">
+       </div><button type="submit" id="loginButton" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"> <i class="fas fa-sign-in-alt mr-2"></i> <span id="loginButtonText">Masuk</span> </button>
+      </form>
+      <p class="text-center mt-6 text-gray-600">Belum punya akun? <button type="button" id="showRegisterBtn" class="text-indigo-600 font-semibold hover:underline">Daftar</button></p>
+     </div><!-- Register Form -->
+     <div id="registerForm" class="hidden">
+      <form id="registerFormElement" class="space-y-4">
+       <div class="relative"><label for="regStoreName" class="block text-sm font-medium text-gray-700 mb-1">Nama Toko</label> <i class="fas fa-store absolute left-4 top-11 text-gray-400"></i> <input type="text" id="regStoreName" required placeholder="Nama Toko Anda" class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none">
+       </div>
+       <div class="relative"><label for="regEmail" class="block text-sm font-medium text-gray-700 mb-1">Email</label> <i class="fas fa-envelope absolute left-4 top-11 text-gray-400"></i> <input type="email" id="regEmail" required placeholder="contoh@email.com" class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none">
+       </div>
+       <div class="relative"><label for="regPassword" class="block text-sm font-medium text-gray-700 mb-1">Password</label> <i class="fas fa-lock absolute left-4 top-11 text-gray-400"></i> <input type="password" id="regPassword" required minlength="6" placeholder="Minimal 6 karakter" class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none">
+       </div><button type="submit" id="registerButton" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"> <i class="fas fa-user-plus mr-2"></i> <span id="registerButtonText">Daftar</span> </button>
+      </form>
+      <p class="text-center mt-6 text-gray-600">Sudah punya akun? <button type="button" id="showLoginBtn" class="text-indigo-600 font-semibold hover:underline">Masuk</button></p>
+     </div>
+    </div>
+   </div><!-- Dashboard -->
+   <div id="dashboardPage" class="h-full w-full hidden flex"><!-- Sidebar -->
+    <aside class="w-64 bg-white shadow-xl h-full flex flex-col no-print">
+     <div class="p-6 border-b">
+      <div class="flex items-center gap-3">
+       <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center"><i class="fas fa-store text-white text-xl"></i>
+       </div>
+       <div>
+        <h2 id="sidebarTitle" class="font-bold text-gray-800">AziemQasir</h2>
+        <p id="sidebarStoreName" class="text-xs text-gray-500">Toko Anda</p>
+       </div>
+      </div>
+     </div>
+     <nav class="flex-1 p-4 space-y-2 overflow-y-auto scrollbar-thin"><button onclick="showSection('dashboard')" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="dashboard"> <i class="fas fa-chart-pie w-5"></i> <span>Dashboard</span> </button> <button onclick="showSection('pos')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="pos"> <i class="fas fa-cash-register w-5"></i> <span>Kasir / POS</span> </button> <button onclick="showSection('products')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="products"> <i class="fas fa-boxes w-5"></i> <span>Produk</span> </button> <button onclick="showSection('categories')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="categories"> <i class="fas fa-tags w-5"></i> <span>Kategori</span> </button> <button onclick="showSection('transactions')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="transactions"> <i class="fas fa-history w-5"></i> <span>Riwayat Transaksi</span> </button> <button onclick="showSection('reports')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="reports"> <i class="fas fa-chart-bar w-5"></i> <span>Laporan Keuangan</span> </button> <button onclick="showSection('expenses')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="expenses"> <i class="fas fa-money-bill-wave w-5"></i> <span>Biaya Operasional</span> </button> <button onclick="showSection('settings')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700" data-section="settings"> <i class="fas fa-cog w-5"></i> <span>Pengaturan</span> </button>
+     </nav>
+     <div class="p-4 border-t"><button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-500 hover:bg-red-50 transition-colors"> <i class="fas fa-sign-out-alt w-5"></i> <span>Keluar</span> </button>
+     </div>
+    </aside><!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-gray-50 scrollbar-thin"><!-- Dashboard Section -->
+     <section id="dashboardSection" class="p-6">
+      <div class="mb-6">
+       <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+       <p class="text-gray-500">Selamat datang kembali! Berikut ringkasan bisnis Anda.</p>
+      </div><!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+       <div class="stat-card rounded-2xl p-6 text-white" style="--stat-from: #667eea; --stat-to: #764ba2;">
+        <div class="flex justify-between items-start">
+         <div>
+          <p class="text-white/80 text-sm">Profit Hari Ini</p>
+          <h3 id="todayProfit" class="text-3xl font-bold mt-2">Rp 0</h3>
+         </div>
+         <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><i class="fas fa-money-bill-trend-up text-xl"></i>
+         </div>
+        </div>
+       </div>
+       <div class="stat-card rounded-2xl p-6 text-white" style="--stat-from: #11998e; --stat-to: #38ef7d;">
+        <div class="flex justify-between items-start">
+         <div>
+          <p class="text-white/80 text-sm">Total Penjualan</p>
+          <h3 id="todaySales" class="text-3xl font-bold mt-2">Rp 0</h3>
+         </div>
+         <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><i class="fas fa-shopping-cart text-xl"></i>
+         </div>
+        </div>
+       </div>
+       <div class="stat-card rounded-2xl p-6 text-white" style="--stat-from: #fc4a1a; --stat-to: #f7b733;">
+        <div class="flex justify-between items-start">
+         <div>
+          <p class="text-white/80 text-sm">Transaksi Hari Ini</p>
+          <h3 id="todayTransactions" class="text-3xl font-bold mt-2">0</h3>
+         </div>
+         <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><i class="fas fa-receipt text-xl"></i>
+         </div>
+        </div>
+       </div>
+       <div class="stat-card rounded-2xl p-6 text-white" style="--stat-from: #e53935; --stat-to: #e35d5b;">
+        <div class="flex justify-between items-start">
+         <div>
+          <p class="text-white/80 text-sm">Stok Menipis</p>
+          <h3 id="lowStockCount" class="text-3xl font-bold mt-2">0</h3>
+         </div>
+         <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><i class="fas fa-exclamation-triangle text-xl"></i>
+         </div>
+        </div>
+       </div>
+      </div><!-- Low Stock Alert -->
+      <div class="glass-card rounded-2xl p-6 mb-6">
+       <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-exclamation-circle text-red-500"></i> Produk Stok Menipis</h3>
+       <div id="lowStockList" class="space-y-3">
+        <p class="text-gray-500 text-center py-4">Memuat data...</p>
+       </div>
+      </div><!-- Recent Transactions -->
+      <div class="glass-card rounded-2xl p-6">
+       <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-clock text-indigo-500"></i> Transaksi Terakhir</h3>
+       <div id="recentTransactions" class="space-y-3">
+        <p class="text-gray-500 text-center py-4">Memuat data...</p>
+       </div>
+      </div>
+     </section><!-- POS Section -->
+     <section id="posSection" class="p-6 hidden">
+      <div class="mb-6">
+       <h1 class="text-2xl font-bold text-gray-800">Kasir / Point of Sale</h1>
+       <p class="text-gray-500">Buat transaksi penjualan baru</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6"><!-- Product Selection -->
+       <div class="lg:col-span-2">
+        <div class="glass-card rounded-2xl p-6">
+         <div class="flex items-center gap-4 mb-6">
+          <div class="relative flex-1"><i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i> <input type="text" id="posSearch" placeholder="Cari produk..." class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none" oninput="filterPOSProducts()">
+          </div><select id="posCategoryFilter" class="input-field px-4 py-3 rounded-xl border border-gray-200 focus:outline-none" onchange="filterPOSProducts()"> <option value="">Semua Kategori</option> </select>
+         </div>
+         <div id="posProductGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-h-96 overflow-y-auto scrollbar-thin">
+          <p class="col-span-full text-center text-gray-500 py-8">Memuat produk...</p>
+         </div>
+        </div>
+       </div><!-- Cart -->
+       <div class="lg:col-span-1">
+        <div class="glass-card rounded-2xl p-6 sticky top-6">
+         <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2"><i class="fas fa-shopping-basket text-indigo-500"></i> Keranjang</h3>
+         <div id="cartItems" class="space-y-3 max-h-64 overflow-y-auto scrollbar-thin mb-4">
+          <p class="text-gray-500 text-center py-4">Keranjang kosong</p>
+         </div>
+         <div class="border-t pt-4 space-y-3">
+          <div class="flex justify-between text-gray-600"><span>Subtotal</span> <span id="cartSubtotal">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-xl font-bold text-gray-800"><span>Total</span> <span id="cartTotal">Rp 0</span>
+          </div>
+         </div>
+         <div class="mt-6 space-y-3"><select id="paymentMethod" class="input-field w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none"> <option value="Tunai">💵 Tunai</option> <option value="QRIS">📱 QRIS</option> <option value="Transfer">🏦 Transfer Bank</option> <option value="Debit">💳 Kartu Debit</option> </select> <button onclick="processTransaction()" class="btn-primary w-full py-3 rounded-xl text-white font-semibold"> <i class="fas fa-check-circle mr-2"></i>Proses Pembayaran </button> <button onclick="clearCart()" class="w-full py-3 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors"> <i class="fas fa-trash mr-2"></i>Kosongkan </button>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- Products Section -->
+     <section id="productsSection" class="p-6 hidden">
+      <div class="flex justify-between items-center mb-6">
+       <div>
+        <h1 class="text-2xl font-bold text-gray-800">Kelola Produk</h1>
+        <p class="text-gray-500">Tambah, edit, dan hapus produk</p>
+       </div><button onclick="openProductModal()" class="btn-primary px-6 py-3 rounded-xl text-white font-semibold"> <i class="fas fa-plus mr-2"></i>Tambah Produk </button>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+       <div class="flex items-center gap-4 mb-6">
+        <div class="relative flex-1"><i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i> <input type="text" id="productSearch" placeholder="Cari produk..." class="input-field w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none" oninput="filterProducts()">
+        </div>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full">
+         <thead>
+          <tr class="border-b">
+           <th class="text-left py-3 px-4 text-gray-600 font-semibold">ID</th>
+           <th class="text-left py-3 px-4 text-gray-600 font-semibold">Nama Produk</th>
+           <th class="text-left py-3 px-4 text-gray-600 font-semibold">Kategori</th>
+           <th class="text-right py-3 px-4 text-gray-600 font-semibold">Harga</th>
+           <th class="text-right py-3 px-4 text-gray-600 font-semibold">Stok</th>
+           <th class="text-center py-3 px-4 text-gray-600 font-semibold">Aksi</th>
+          </tr>
+         </thead>
+         <tbody id="productsTableBody">
+          <tr>
+           <td colspan="6" class="text-center py-8 text-gray-500">Memuat data...</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </section><!-- Categories Section -->
+     <section id="categoriesSection" class="p-6 hidden">
+      <div class="flex justify-between items-center mb-6">
+       <div>
+        <h1 class="text-2xl font-bold text-gray-800">Kelola Kategori</h1>
+        <p class="text-gray-500">Atur kategori produk</p>
+       </div><button onclick="openCategoryModal()" class="btn-primary px-6 py-3 rounded-xl text-white font-semibold"> <i class="fas fa-plus mr-2"></i>Tambah Kategori </button>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+       <div id="categoriesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <p class="col-span-full text-center text-gray-500 py-8">Memuat data...</p>
+       </div>
+      </div>
+     </section><!-- Transactions Section -->
+     <section id="transactionsSection" class="p-6 hidden">
+      <div class="mb-6">
+       <h1 class="text-2xl font-bold text-gray-800">Riwayat Transaksi</h1>
+       <p class="text-gray-500">Lihat semua transaksi penjualan</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+       <div class="flex items-center gap-4 mb-6"><input type="date" id="transactionDateFilter" c
